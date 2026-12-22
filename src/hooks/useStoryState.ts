@@ -2,28 +2,30 @@ import { useEffect, useState } from 'react';
 import {
   DEFAULT_CONFIG,
   DEFAULT_MATCHES,
-  MATCH_PRESETS,
   MAX_MATCHES,
   OPPONENT_PALETTE,
 } from '../constants/defaults';
-import { LOCATION_HOME } from '../constants/labels';
-import type { Match, MatchPreset, StoryConfig } from '../types/story';
+import type { Team } from '../constants/teams';
+import type { Match, StoryConfig } from '../types/story';
 import { createMatchId } from '../utils/ids';
 import { loadConfig, loadMatches, saveConfig, saveMatches } from '../utils/persistence';
-import { getLocationForSide } from '../utils/teams';
 
-const createMatch = (config: StoryConfig, position: number, preset?: MatchPreset): Match => ({
+/** Partita in più per una squadra già presente (recuperi, weekend con più incontri) */
+const createMatch = (config: StoryConfig, position: number, team: Team): Match => ({
   id: createMatchId(),
-  category: 'D3',
-  girone: 'GIR. MI I',
-  isHome: true,
-  locationText: LOCATION_HOME,
-  ourTeam: config.clubName || DEFAULT_CONFIG.clubName,
-  opponent: 'NUOVA SQUADRA',
-  date: config.globalDate || DEFAULT_CONFIG.globalDate,
-  time: config.globalTime || DEFAULT_CONFIG.globalTime,
+  teamId: team.id,
+  category: team.category,
+  girone: team.girone,
+  ourTeam: team.name,
+  plays: true,
+  venue: 'home',
+  locationText: '',
+  opponent: '',
+  date: config.globalDate,
+  time: config.globalTime,
   opponentColor: OPPONENT_PALETTE[position % OPPONENT_PALETTE.length],
-  ...(preset ? MATCH_PRESETS[preset] : {}),
+  ourScore: null,
+  theirScore: null,
 });
 
 /** Stato della storia (impostazioni e partite), con salvataggio automatico nel browser */
@@ -53,14 +55,15 @@ export function useStoryState() {
       prev.map((match) => {
         if (match.id !== id) return match;
         const updated: Match = { ...match, [field]: value };
-        if (field === 'isHome') updated.locationText = getLocationForSide(match.locationText, Boolean(value));
+        // La dicitura personalizzata vale per il luogo di prima
+        if (field === 'venue' && value !== match.venue) updated.locationText = '';
         return updated;
       })
     );
   };
 
-  const addMatch = (preset?: MatchPreset) => {
-    setMatches((prev) => (prev.length >= MAX_MATCHES ? prev : [...prev, createMatch(config, prev.length, preset)]));
+  const addMatch = (team: Team) => {
+    setMatches((prev) => (prev.length >= MAX_MATCHES ? prev : [...prev, createMatch(config, prev.length, team)]));
   };
 
   const duplicateMatch = (match: Match) => {

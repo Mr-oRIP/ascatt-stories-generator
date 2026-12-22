@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_MATCHES } from '../constants/defaults';
-import { getInitials, getLocationForSide, getLocationLabel, getTeamSides, hasMatchTime } from './teams';
+import { getInitials, getLocationLabel, getPlayingMatches, getTeamSides, hasMatchTime } from './teams';
 
-const match = DEFAULT_MATCHES[0];
+const match = { ...DEFAULT_MATCHES[0], opponent: 'PSG LIMITO' };
 
 describe('getInitials', () => {
   it('usa le prime due parole', () => expect(getInitials('psg limito nord')).toBe('PL'));
@@ -15,22 +15,33 @@ describe('getInitials', () => {
 
 describe('getTeamSides', () => {
   it('tiene la nostra squadra a sinistra senza inversione', () => {
-    expect(getTeamSides({ ...match, isHome: false }, false).leftTeam).toBe(match.ourTeam);
+    expect(getTeamSides({ ...match, venue: 'away' }, false).leftTeam).toBe(match.ourTeam);
   });
   it('mette l’avversario a sinistra in trasferta con inversione', () => {
-    expect(getTeamSides({ ...match, isHome: false }, true).leftTeam).toBe(match.opponent);
-    expect(getTeamSides({ ...match, isHome: true }, true).leftTeam).toBe(match.ourTeam);
+    expect(getTeamSides({ ...match, venue: 'away' }, true).leftTeam).toBe(match.opponent);
+    expect(getTeamSides({ ...match, venue: 'home' }, true).leftTeam).toBe(match.ourTeam);
   });
 });
 
-describe('diciture luogo', () => {
-  it('aggiorna solo le diciture standard', () => {
-    expect(getLocationForSide('IN CASA', false)).toBe('IN TRASFERTA');
-    expect(getLocationForSide('TRASFERTA', true)).toBe('IN CASA');
-    expect(getLocationForSide('A BERGAMO', false)).toBe('A BERGAMO');
+describe('dicitura luogo', () => {
+  it('dipende dal luogo', () => {
+    expect(getLocationLabel({ ...match, venue: 'home' })).toBe('IN CASA');
+    expect(getLocationLabel({ ...match, venue: 'away' })).toBe('IN TRASFERTA');
+    expect(getLocationLabel({ ...match, venue: 'neutral' })).toBe('CONCENTRAMENTO');
   });
-  it('ripiega sulla dicitura standard se il testo è vuoto', () => {
-    expect(getLocationLabel({ ...match, locationText: '', isHome: false })).toBe('IN TRASFERTA');
+  it('dà la precedenza al testo personalizzato', () => {
+    expect(getLocationLabel({ ...match, venue: 'away', locationText: 'A BERGAMO' })).toBe('A BERGAMO');
+  });
+});
+
+describe('getPlayingMatches', () => {
+  it('segue l’ordine della tabella ed esclude chi non gioca o non è riconosciuto', () => {
+    const matches = [...DEFAULT_MATCHES].reverse().map((item) => ({ ...item, plays: item.teamId !== 'd1' }));
+    matches.push({ ...match, id: 'x', teamId: null });
+    expect(getPlayingMatches(matches, 'maschile').map((item) => item.teamId)).toEqual([
+      'c2-a', 'c2-b', 'd2', 'd3-a', 'd3-b', 'd3-c',
+    ]);
+    expect(getPlayingMatches(matches, 'femminile')).toHaveLength(1);
   });
 });
 

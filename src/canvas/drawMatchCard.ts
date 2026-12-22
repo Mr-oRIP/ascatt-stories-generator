@@ -153,7 +153,7 @@ function drawInfoBar(
 
   const pinX = dividerX + 22;
   const pinY = pillY + pillH / 2;
-  ctx.fillStyle = match.isHome ? palette.pinHome : palette.pinAway;
+  ctx.fillStyle = match.venue === 'away' ? palette.pinAway : palette.pinHome;
   ctx.beginPath();
   ctx.arc(pinX, pinY - 3, 9, 0, Math.PI * 2);
   ctx.fill();

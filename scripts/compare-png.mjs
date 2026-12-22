@@ -20,7 +20,7 @@ const CONFIG_KEY = 'asca_story_config_v1';
 const MATCHES_KEY = 'asca_story_matches_v1';
 
 const baseConfig = {
-  titleNumber: '5°',
+  titleNumber: '7°',
   titleText: 'GIORNATA FITET',
   subtitle: 'M A T C H D A Y',
   globalDate: '23 NOVEMBRE',
@@ -33,35 +33,59 @@ const baseConfig = {
   customClubLogo: null,
 };
 
-const OPPONENTS = ['PSG LIMITO', 'CSI MORBEGNO', 'TT BANFI', 'TT VALMADRERA'];
-const COLORS = ['#6b21a8', '#1e40af', '#b91c1c', '#047857', '#d97706'];
+// Partite nel formato salvato prima delle squadre fisse: ogni confronto prova anche la conversione dei dati.
+// Al massimo 4 partite per scenario, quindi un solo PNG da scaricare.
+const makeMatch = (id, category, girone, ourTeam, opponent, opponentColor, overrides = {}) => ({
+  id,
+  category,
+  girone,
+  isHome: true,
+  locationText: 'IN CASA',
+  ourTeam,
+  opponent,
+  date: '20 DICEMBRE',
+  time: '10.00',
+  opponentColor,
+  ...overrides,
+});
 
-const makeMatches = (count, overrides = {}) =>
-  Array.from({ length: count }, (_, i) => ({
-    id: `s${i}`,
-    category: `D${(i % 3) + 1}`,
-    girone: `GIR. ${String.fromCharCode(65 + (i % 8))}`,
-    isHome: i % 2 === 0,
-    locationText: i % 2 === 0 ? 'IN CASA' : 'IN TRASFERTA',
-    ourTeam: 'ASCA TT',
-    opponent: OPPONENTS[i % OPPONENTS.length],
-    date: '23 NOVEMBRE',
-    time: `1${i % 9}.15`,
-    opponentColor: COLORS[i % COLORS.length],
-    ...overrides,
-  }));
+const AWAY = { isHome: false, locationText: 'IN TRASFERTA' };
+
+const MIXED = [
+  makeMatch('s1', 'C2', 'GIR. C', 'ASCA TT "A"', 'TT MONZA', '#b91c1c'),
+  makeMatch('s2', 'C2', 'GIR. E', 'ASCA TT "B"', 'PSG LIMITO', '#1e40af', AWAY),
+  makeMatch('s3', 'D1', 'GIR. C', 'ASCA TT', 'CSI MORBEGNO', '#d97706'),
+  makeMatch('s4', 'D2', 'GIR. K', 'ASCA TT', 'TT BANFI', '#047857', { ...AWAY, date: '22 DICEMBRE', time: '21.00' }),
+];
+const D3 = [
+  makeMatch('s5', 'D3', 'GIR. MI F', 'ASCA TT "A"', 'BERNATE ROSSA', '#b91c1c', AWAY),
+  makeMatch('s6', 'D3', 'GIR. MI D', 'ASCA TT "B"', 'COBRA KAI', '#6b21a8', { ...AWAY, locationText: 'A BERGAMO' }),
+  makeMatch('s7', 'D3', 'GIR. MI G', 'ASCA TT "C"', 'S. MICHELE', '#0f172a'),
+];
+const FEMALE = [
+  makeMatch('s8', 'SERIE B FEMM.', 'GIR. C', 'ASCA TT IN ROSA', 'BONACOSSA', '#0284c7', { locationText: 'CONCENTRAMENTO' }),
+  makeMatch('s9', 'SERIE B FEMM.', 'GIR. C', 'ASCA TT IN ROSA', 'VALLECAMONICA', '#047857', { locationText: 'CONCENTRAMENTO' }),
+];
+const withAll = (matches, overrides) => matches.map((match) => ({ ...match, ...overrides }));
 
 const scenarios = [];
 for (const theme of ['fitet-light', 'asca-dark']) {
-  for (const count of [1, 5, 8, 12]) {
-    scenarios.push({ name: `${theme}-${count}`, config: { theme }, matches: makeMatches(count) });
-  }
   scenarios.push(
-    { name: `${theme}-senza-stemmi`, config: { theme, showLogos: false }, matches: makeMatches(5) },
-    { name: `${theme}-inverti-trasferta`, config: { theme, autoSwapAway: true }, matches: makeMatches(5) },
-    { name: `${theme}-senza-orario`, config: { theme }, matches: makeMatches(5, { time: '' }) },
-    { name: `${theme}-logo-quadrato`, config: { theme }, logo: [256, 256], matches: makeMatches(5) },
-    { name: `${theme}-logo-largo`, config: { theme }, logo: [400, 160], matches: makeMatches(5) },
+    { name: `${theme}-1`, config: { theme }, matches: MIXED.slice(0, 1) },
+    { name: `${theme}-c2-d1-d2`, config: { theme }, matches: MIXED },
+    { name: `${theme}-d3`, config: { theme }, matches: D3 },
+    { name: `${theme}-femminile`, config: { theme, titleNumber: '3° - 4°' }, matches: FEMALE },
+    { name: `${theme}-senza-stemmi`, config: { theme, showLogos: false }, matches: MIXED },
+    { name: `${theme}-inverti-trasferta`, config: { theme, autoSwapAway: true }, matches: MIXED },
+    { name: `${theme}-senza-orario`, config: { theme }, matches: withAll(MIXED, { time: '' }) },
+    { name: `${theme}-logo-quadrato`, config: { theme }, logo: [256, 256], matches: MIXED },
+    { name: `${theme}-logo-largo`, config: { theme }, logo: [400, 160], matches: MIXED },
+    {
+      name: `${theme}-nomi-lunghi`,
+      config: { theme },
+      matches: withAll(D3, { opponent: 'ASD GRUPPO GIOVANILE S. MICHELE "B"' }),
+    },
+    { name: `${theme}-stemma-chiaro`, config: { theme }, matches: withAll(D3, { opponentColor: '#ffffff' }) },
   );
 }
 
@@ -102,7 +126,7 @@ for (const scenario of scenarios) {
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: /Scarica Storia/ }).click(),
+    page.getByRole('button', { name: /^Scarica/ }).click(),
   ]);
   const png = await readFile(await download.path());
   const file = path.join(dir, `${scenario.name}.png`);

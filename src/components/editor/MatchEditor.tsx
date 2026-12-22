@@ -1,6 +1,7 @@
-import { ArrowDown, ArrowUp, Calendar, Clock, Copy, Home, MapPin, Plane, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calendar, Clock, Copy, MapPin, Trash2 } from 'lucide-react';
 import type { StoryState } from '../../hooks/useStoryState';
-import type { Match } from '../../types/story';
+import type { Match, Venue } from '../../types/story';
+import { CheckboxField } from '../ui/CheckboxField';
 import { TextField } from '../ui/TextField';
 
 interface MatchEditorProps {
@@ -13,6 +14,12 @@ interface MatchEditorProps {
   removeMatch: StoryState['removeMatch'];
   moveMatch: StoryState['moveMatch'];
 }
+
+const VENUE_OPTIONS: Array<{ value: Venue; label: string }> = [
+  { value: 'home', label: 'CASA' },
+  { value: 'away', label: 'TRASF.' },
+  { value: 'neutral', label: 'CONC.' },
+];
 
 const BOLD_INPUT = 'px-2.5 py-1.5 text-xs font-bold rounded-md uppercase';
 const ICON_BUTTON = 'p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 rounded';
@@ -29,10 +36,10 @@ export function MatchEditor({
 }: MatchEditorProps) {
   const update = <K extends keyof Match>(field: K) => (value: Match[K]) => updateMatch(match.id, field, value);
 
-  const sideButton = (isHome: boolean) =>
+  const venueButton = (venue: Venue) =>
     `flex items-center justify-center gap-1 text-[11px] font-extrabold rounded py-1 transition ${
-      match.isHome === isHome
-        ? `${isHome ? 'bg-emerald-600' : 'bg-amber-600'} text-white shadow-xs`
+      match.venue === venue
+        ? 'bg-emerald-600 text-white shadow-xs'
         : 'text-slate-600 hover:text-slate-900'
     }`;
 
@@ -40,6 +47,7 @@ export function MatchEditor({
     <div className="bg-[#f8fafc] border border-slate-200/90 rounded-xl p-3.5 space-y-2.5 shadow-sm hover:border-slate-300 transition">
       <div className="flex items-center justify-between">
         <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">PARTITA {index + 1}</h3>
+        <CheckboxField label="Gioca" checked={match.plays} onCheckedChange={update('plays')} />
 
         <div className="flex items-center gap-1">
           <button
@@ -105,25 +113,18 @@ export function MatchEditor({
           />
         </div>
 
-        <div className="col-span-6 grid grid-cols-2 bg-slate-200/70 p-0.5 rounded-md">
-          <button
-            type="button"
-            onClick={() => updateMatch(match.id, 'isHome', true)}
-            aria-pressed={match.isHome}
-            className={sideButton(true)}
-          >
-            <Home className="w-3 h-3" />
-            CASA
-          </button>
-          <button
-            type="button"
-            onClick={() => updateMatch(match.id, 'isHome', false)}
-            aria-pressed={!match.isHome}
-            className={sideButton(false)}
-          >
-            <Plane className="w-3 h-3" />
-            TRASF.
-          </button>
+        <div className="col-span-6 grid grid-cols-3 bg-slate-200/70 p-0.5 rounded-md">
+          {VENUE_OPTIONS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => updateMatch(match.id, 'venue', value)}
+              aria-pressed={match.venue === value}
+              className={venueButton(value)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 

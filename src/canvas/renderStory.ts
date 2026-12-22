@@ -1,3 +1,4 @@
+import { DEFAULT_CONFIG } from '../constants/defaults';
 import type { Match, StoryConfig } from '../types/story';
 import { STORY_WIDTH } from './constants';
 import { drawBackground } from './drawBackground';
@@ -20,7 +21,7 @@ function drawFooter(ctx: CanvasRenderingContext2D, website: string, palette: Sto
   ctx.font = 'italic 800 32px "Inter", Arial, sans-serif';
   ctx.fillStyle = palette.footer;
   ctx.textAlign = 'center';
-  ctx.fillText(website || 'www.ascatt.it', STORY_WIDTH / 2, 1872, FOOTER_MAX_WIDTH);
+  ctx.fillText(website || DEFAULT_CONFIG.website, STORY_WIDTH / 2, 1872, FOOTER_MAX_WIDTH);
   ctx.restore();
 }
 

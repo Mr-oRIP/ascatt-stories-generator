@@ -1,5 +1,20 @@
-import { LOCATION_AWAY, LOCATION_HOME } from '../constants/labels';
-import type { Match } from '../types/story';
+import { LOCATION_AWAY, LOCATION_HOME, LOCATION_NEUTRAL } from '../constants/labels';
+import { TEAMS, type Section, type Team } from '../constants/teams';
+import type { Match, Venue } from '../types/story';
+
+const VENUE_LABELS: Record<Venue, string> = {
+  home: LOCATION_HOME,
+  away: LOCATION_AWAY,
+  neutral: LOCATION_NEUTRAL,
+};
+
+export const getTeam = (id: unknown): Team | undefined => TEAMS.find((team) => team.id === id);
+
+/** Partite di una sezione che vanno nelle immagini, nell'ordine della tabella squadre */
+export const getPlayingMatches = (matches: Match[], section: Section): Match[] =>
+  TEAMS.filter((team) => team.section === section).flatMap((team) =>
+    matches.filter((match) => match.teamId === team.id && match.plays)
+  );
 
 /** Iniziali della squadra (max 2 lettere), es. "PSG LIMITO" → "PL" */
 export const getInitials = (name: string | undefined): string =>
@@ -16,7 +31,7 @@ export const getInitials = (name: string | undefined): string =>
  * Con `autoSwapAway` attivo, in trasferta l'avversario va a sinistra.
  */
 export const getTeamSides = (match: Match, autoSwapAway: boolean) => {
-  const team1IsOur = autoSwapAway ? match.isHome : true;
+  const team1IsOur = autoSwapAway ? match.venue !== 'away' : true;
   return {
     team1IsOur,
     leftTeam: team1IsOur ? match.ourTeam : match.opponent,
@@ -24,17 +39,9 @@ export const getTeamSides = (match: Match, autoSwapAway: boolean) => {
   };
 };
 
-/** Testo da mostrare accanto al pin (fallback su IN CASA / IN TRASFERTA) */
-export const getLocationLabel = (match: Match): string =>
-  match.locationText || (match.isHome ? LOCATION_HOME : LOCATION_AWAY);
+/** Testo da mostrare accanto al pin */
+export const getLocationLabel = (match: Match): string => match.locationText || VENUE_LABELS[match.venue];
 
 /** True se la partita ha un orario impostato */
 export const hasMatchTime = (match: Match): boolean =>
   Boolean(match.time && match.time.trim().length > 0);
-
-/** Dopo il cambio casa/trasferta aggiorna la dicitura solo se era quella standard */
-export const getLocationForSide = (current: string, isHome: boolean): string => {
-  if (isHome && (current === LOCATION_AWAY || current === 'TRASFERTA')) return LOCATION_HOME;
-  if (!isHome && (current === LOCATION_HOME || current === 'CASA')) return LOCATION_AWAY;
-  return current;
-};
