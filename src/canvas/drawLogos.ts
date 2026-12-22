@@ -1,3 +1,4 @@
+import { needsDarkText } from '../utils/color';
 import { getInitials } from '../utils/teams';
 import { drawRoundedRect } from './helpers';
 import type { StoryPalette } from './theme';
@@ -12,6 +13,9 @@ const FITET_TABLE_LINE = new Path2D('M35 78 C55 92, 85 95, 108 90');
 
 const BADGE_OUTER = new Path2D('M18 16 H82 V54 C82 77 50 90 50 90 C50 90 18 77 18 54 Z');
 const BADGE_INNER = new Path2D('M24 22 H76 V52 C76 71 50 82 50 82 C50 82 24 71 24 52 Z');
+
+/** Scritte e contorni dello scudo avversario quando il colore scelto è troppo chiaro */
+const BADGE_DARK_INK = '#0f172a';
 
 function circle(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number): void {
   ctx.beginPath();
@@ -111,6 +115,7 @@ export function drawOpponentBadge(
   color: string
 ): void {
   const crestColor = color || '#1e40af';
+  const isLight = needsDarkText(crestColor);
   const scale = size / 100;
 
   ctx.save();
@@ -129,12 +134,20 @@ export function drawOpponentBadge(
   ctx.fillStyle = crestColor;
   ctx.fill();
 
+  if (isLight) {
+    // Senza contorno, bianco su bianco, scudo e cerchio sparirebbero
+    ctx.strokeStyle = BADGE_DARK_INK;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.stroke(BADGE_INNER);
+  }
+
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = isLight ? BADGE_DARK_INK : '#ffffff';
   ctx.font = '900 13px "Inter", Arial, sans-serif';
   ctx.fillText(getInitials(teamName), 50, 45);
 
-  ctx.fillStyle = crestColor;
+  ctx.fillStyle = isLight ? BADGE_DARK_INK : crestColor;
   ctx.font = '800 9px "Inter", Arial, sans-serif';
   ctx.fillText('T.T.', 50, 69);
 

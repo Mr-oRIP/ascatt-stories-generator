@@ -14,6 +14,9 @@ describe('fitText', () => {
       size: 20,
     });
   });
+  it('non comincia la seconda riga con un trattino', () => {
+    expect(fitText('PSG LIMITO - OLTRE', 140, 20, 14, measure).lines).toEqual(['PSG LIMITO -', 'OLTRE']);
+  });
   it('rimpicciolisce solo se due righe non bastano, fino al minimo', () => {
     expect(fitText('ABCDEFGHIJKLMNOPQRSTUVWX', 200, 20, 14, measure).size).toBe(16);
     expect(fitText('A'.repeat(80), 200, 20, 14, measure).size).toBe(14);

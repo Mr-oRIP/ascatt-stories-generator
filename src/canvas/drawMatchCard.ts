@@ -4,6 +4,7 @@ import { CARD_W, CARD_X } from './constants';
 import { drawAscaCrest, drawOpponentBadge } from './drawLogos';
 import { drawImageContained, drawLocationPin, drawRoundedRect, linearGradient } from './helpers';
 import type { CardLayout } from './layout';
+import { fitText } from './text';
 import type { StoryPalette } from './theme';
 
 export interface MatchCardOptions {
@@ -18,6 +19,9 @@ export interface MatchCardOptions {
 
 /** Larghezza massima dei testi nel blocco data e orario */
 const DATE_BLOCK_TEXT_WIDTH = 270;
+
+/** Sotto questa dimensione i nomi delle squadre non si leggono bene */
+const MIN_NAME_SIZE = 17;
 
 /** Limita `value` all'intervallo tra `min` e `max` */
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
@@ -204,11 +208,27 @@ function drawTeams(
 
   const nameSize = Math.round(clamp(19.5 * scale, 14, 22));
   const nameY = showLogos ? y + h - Math.max(10, 13 * scale) : y + h * 0.64;
-  ctx.font = `900 ${nameSize}px "Inter", Arial, sans-serif`;
+  const nameMaxW = areaW * 0.44;
+  const nameFont = (size: number) => `900 ${size}px "Inter", Arial, sans-serif`;
+
+  const drawName = (name: string, x: number) => {
+    const { lines, size } = fitText((name || 'DA DEFINIRE').toUpperCase(), nameMaxW, nameSize, MIN_NAME_SIZE, (text, fontSize) => {
+      ctx.font = nameFont(fontSize);
+      return ctx.measureText(text).width;
+    });
+    ctx.font = nameFont(size);
+    const lineH = size * 1.12;
+    // Con gli stemmi il nome cresce verso l'alto, altrimenti resta centrato
+    const lastY = showLogos ? nameY : nameY + ((lines.length - 1) * lineH) / 2;
+    lines.forEach((line, lineIndex) => {
+      ctx.fillText(line, x, lastY - (lines.length - 1 - lineIndex) * lineH, nameMaxW);
+    });
+  };
+
   ctx.fillStyle = palette.teamName;
   ctx.textAlign = 'center';
-  ctx.fillText((leftTeam || '').toUpperCase(), leftX, nameY, areaW * 0.44);
-  ctx.fillText((rightTeam || '').toUpperCase(), rightX, nameY, areaW * 0.44);
+  drawName(leftTeam, leftX);
+  drawName(rightTeam, rightX);
 }
 
 /** Disegna la card di una partita */

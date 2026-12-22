@@ -6,11 +6,12 @@ export interface FittedText {
   size: number;
 }
 
-/** Va a capo una volta sola, nello spazio che rende le due righe più simili */
+/** Va a capo una volta sola, nello spazio che rende le due righe più simili. Un trattino resta sulla prima riga */
 const splitInTwo = (text: string, width: (part: string) => number): string[] => {
   const words = text.split(' ');
   let best = [text];
   for (let index = 1; index < words.length; index += 1) {
+    if (/^[-–]$/.test(words[index])) continue;
     const lines = [words.slice(0, index).join(' '), words.slice(index).join(' ')];
     if (Math.max(...lines.map(width)) < Math.max(...best.map(width))) best = lines;
   }
