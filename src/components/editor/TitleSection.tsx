@@ -36,6 +36,22 @@ export function TitleSection({ config, updateConfig }: TitleSectionProps) {
             className={INPUT}
           />
         </Field>
+        <Field label="Titolo post">
+          <TextField
+            value={config.postTitle}
+            onValueChange={(value) => updateConfig('postTitle', value)}
+            placeholder="MATCHDAY RESULTS"
+            className={INPUT}
+          />
+        </Field>
+        <Field label="Footer post">
+          <TextField
+            value={config.postWebsite}
+            onValueChange={(value) => updateConfig('postWebsite', value)}
+            placeholder="www.ascatt.it"
+            className={INPUT}
+          />
+        </Field>
         <Field label="Nome società">
           <TextField
             value={config.clubName}

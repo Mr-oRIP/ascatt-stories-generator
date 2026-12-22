@@ -1,12 +1,14 @@
 import { Trash2 } from 'lucide-react';
 import type { StoryState } from '../../hooks/useStoryState';
-import type { Match, Venue } from '../../types/story';
+import type { ImageMode, Match, Venue } from '../../types/story';
 import { parseScore } from '../../utils/results';
 import { Switch } from '../ui/Switch';
 import { TextField } from '../ui/TextField';
+import { ResultIcon } from './ResultIcon';
 
 interface MatchCardProps {
   match: Match;
+  mode: ImageMode;
   canRemove: boolean;
   updateMatch: StoryState['updateMatch'];
   removeMatch: StoryState['removeMatch'];
@@ -21,7 +23,7 @@ const VENUE_OPTIONS: Array<{ value: Venue; label: string; title: string; activeC
 const INPUT = 'px-2.5 py-1.5 text-xs font-bold rounded-md';
 
 /** Partita di una squadra fissa: solo i dati che cambiano ogni settimana */
-export function MatchCard({ match, canRemove, updateMatch, removeMatch }: MatchCardProps) {
+export function MatchCard({ match, mode, canRemove, updateMatch, removeMatch }: MatchCardProps) {
   const update =
     <K extends keyof Match>(field: K) =>
     (value: Match[K]) =>
@@ -90,7 +92,7 @@ export function MatchCard({ match, canRemove, updateMatch, removeMatch }: MatchC
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex-1 min-w-44 grid grid-cols-3 bg-slate-200/80 p-0.5 rounded-md">
+            <div className="flex-1 min-w-40 grid grid-cols-3 bg-slate-200/80 p-0.5 rounded-md">
               {VENUE_OPTIONS.map(({ value, label, title, activeClass }) => (
                 <button
                   key={value}
@@ -106,26 +108,33 @@ export function MatchCard({ match, canRemove, updateMatch, removeMatch }: MatchC
                 </button>
               ))}
             </div>
-            <TextField
-              value={match.date}
-              onValueChange={update('date')}
-              placeholder="13 DICEMBRE"
-              aria-label="Data"
-              className={`${INPUT} w-30! uppercase`}
-            />
-            <TextField
-              value={match.time}
-              onValueChange={update('time')}
-              placeholder="15.15"
-              title="Orario (lascia vuoto per mostrare solo la data)"
-              aria-label="Orario"
-              className={`${INPUT} w-16! text-center`}
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-3">
-            {scoreField('ourScore', 'NOI')}
-            {scoreField('theirScore', 'LORO')}
+            {mode === 'story' ? (
+              <>
+                <TextField
+                  value={match.date}
+                  onValueChange={update('date')}
+                  placeholder="13 DICEMBRE"
+                  aria-label="Data"
+                  className={`${INPUT} w-30! uppercase`}
+                />
+                <TextField
+                  value={match.time}
+                  onValueChange={update('time')}
+                  placeholder="15.15"
+                  title="Orario (lascia vuoto per mostrare solo la data)"
+                  aria-label="Orario"
+                  className={`${INPUT} w-16! text-center`}
+                />
+              </>
+            ) : (
+              <>
+                {scoreField('ourScore', 'NOI')}
+                {scoreField('theirScore', 'LORO')}
+                <span className="w-7 flex justify-center">
+                  <ResultIcon match={match} />
+                </span>
+              </>
+            )}
           </div>
 
           {match.locationText && (

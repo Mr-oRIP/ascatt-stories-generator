@@ -2,6 +2,7 @@ import { CalendarPlus, RotateCcw } from 'lucide-react';
 import type { StoryState } from '../../hooks/useStoryState';
 import { startNewRound } from '../../utils/round';
 import { MatchSections } from './MatchSections';
+import { ModeSwitch } from './ModeSwitch';
 import { RoundSection } from './RoundSection';
 import { StyleSection } from './StyleSection';
 import { TitleSection } from './TitleSection';
@@ -29,7 +30,7 @@ export function EditorPanel({ story }: { story: StoryState }) {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">ASCA TT • Matchday</h1>
-            <p className="text-xs text-slate-500 mt-0.5">Un solo elenco di partite per tutte le immagini</p>
+            <p className="text-xs text-slate-500 mt-0.5">Un solo elenco di partite per storia e post</p>
           </div>
           <button
             type="button"
@@ -40,6 +41,8 @@ export function EditorPanel({ story }: { story: StoryState }) {
             Nuova giornata
           </button>
         </div>
+
+        <ModeSwitch mode={story.config.mode} onModeChange={(mode) => story.updateConfig('mode', mode)} />
 
         <RoundSection
           config={story.config}
@@ -66,6 +69,7 @@ export function EditorPanel({ story }: { story: StoryState }) {
         </details>
 
         <MatchSections
+          mode={story.config.mode}
           matches={story.matches}
           addMatch={story.addMatch}
           updateMatch={story.updateMatch}

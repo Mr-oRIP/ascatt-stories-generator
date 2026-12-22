@@ -3,6 +3,7 @@ import type { Section } from '../constants/teams';
 import { getPlayingMatches } from './teams';
 
 export const MAX_MATCHES_PER_STORY = 4;
+export const MAX_MATCHES_PER_POST = 8;
 
 /** Partite che finiscono nella stessa immagine */
 export interface MatchGroup {
@@ -49,3 +50,9 @@ export function splitStories(matches: Match[]): MatchGroup[] {
 
   return [...maleGroups, ...toGroups('femminile', 'femminile', getPlayingMatches(matches, 'femminile'), max)];
 }
+
+/** Post: tutti i maschili insieme, il femminile a parte. Oltre 8 righe si divide */
+export const splitPosts = (matches: Match[]): MatchGroup[] => [
+  ...toGroups('maschile', 'maschile', getPlayingMatches(matches, 'maschile'), MAX_MATCHES_PER_POST),
+  ...toGroups('femminile', 'femminile', getPlayingMatches(matches, 'femminile'), MAX_MATCHES_PER_POST),
+];

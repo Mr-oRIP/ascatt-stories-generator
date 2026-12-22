@@ -2,7 +2,7 @@ import type { Match } from '../types/story';
 import { getLocationLabel, getTeamSides, hasMatchTime } from '../utils/teams';
 import { CARD_W, CARD_X } from './constants';
 import { drawAscaCrest, drawOpponentBadge } from './drawLogos';
-import { drawImageContained, drawRoundedRect } from './helpers';
+import { drawImageContained, drawLocationPin, drawRoundedRect, linearGradient } from './helpers';
 import type { CardLayout } from './layout';
 import type { StoryPalette } from './theme';
 
@@ -21,20 +21,6 @@ const DATE_BLOCK_TEXT_WIDTH = 270;
 
 /** Limita `value` all'intervallo tra `min` e `max` */
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
-
-const linearGradient = (
-  ctx: CanvasRenderingContext2D,
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
-  [start, end]: readonly [string, string]
-): CanvasGradient => {
-  const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
-  gradient.addColorStop(0, start);
-  gradient.addColorStop(1, end);
-  return gradient;
-};
 
 function drawCardFrame(ctx: CanvasRenderingContext2D, y: number, h: number, palette: StoryPalette): void {
   ctx.save();
@@ -153,20 +139,7 @@ function drawInfoBar(
 
   const pinX = dividerX + 22;
   const pinY = pillY + pillH / 2;
-  ctx.fillStyle = match.venue === 'away' ? palette.pinAway : palette.pinHome;
-  ctx.beginPath();
-  ctx.arc(pinX, pinY - 3, 9, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(pinX - 7, pinY + 1);
-  ctx.lineTo(pinX + 7, pinY + 1);
-  ctx.lineTo(pinX, pinY + 13);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = palette.pinHole;
-  ctx.beginPath();
-  ctx.arc(pinX, pinY - 3, 3.5, 0, Math.PI * 2);
-  ctx.fill();
+  drawLocationPin(ctx, pinX, pinY, match.venue, palette);
 
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.location;

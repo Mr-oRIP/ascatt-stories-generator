@@ -36,6 +36,12 @@ export interface StoryPalette {
   vsOdd: GradientStops;
   teamName: string;
   footer: string;
+  /** Blocco del punteggio nel post */
+  scoreEven: GradientStops;
+  scoreOdd: GradientStops;
+  resultWin: string;
+  resultLoss: string;
+  postSubtitle: string;
 }
 
 const FITET_LIGHT: StoryPalette = {
@@ -68,6 +74,11 @@ const FITET_LIGHT: StoryPalette = {
   vsOdd: ['#2563eb', '#1e3a8a'],
   teamName: '#0a2558',
   footer: '#0a2558',
+  scoreEven: ['#0c357a', '#071e48'],
+  scoreOdd: ['#2563eb', '#1e3a8a'],
+  resultWin: '#16a34a',
+  resultLoss: '#ef233c',
+  postSubtitle: '#334155',
 };
 
 const ASCA_DARK: StoryPalette = {
@@ -100,6 +111,11 @@ const ASCA_DARK: StoryPalette = {
   vsOdd: ['#00e676', '#38bdf8'],
   teamName: '#ffffff',
   footer: '#00e676',
+  scoreEven: ['#0284c7', '#1e3a8a'],
+  scoreOdd: ['#6b21a8', '#4c1d95'],
+  resultWin: '#00e676',
+  resultLoss: '#ff3b4e',
+  postSubtitle: '#cbd5e1',
 };
 
 export const getPalette = (theme: Theme): StoryPalette =>

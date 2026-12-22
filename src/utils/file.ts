@@ -27,3 +27,7 @@ const cleanMatchday = (titleNumber: string): string =>
 /** Nome file di una storia, es. "storia-matchday-ascatt-5-d3.png" */
 export const buildStoryFileName = (titleNumber: string, slug: string): string =>
   `storia-matchday-ascatt-${cleanMatchday(titleNumber)}-${slug}.png`;
+
+/** Nome file di un post, es. "post-risultati-ascatt-6-maschile.png" */
+export const buildPostFileName = (titleNumber: string, slug: string): string =>
+  `post-risultati-ascatt-${cleanMatchday(titleNumber)}-${slug}.png`;

@@ -1,4 +1,4 @@
-import { STORY_HEIGHT as H, STORY_WIDTH as W } from './constants';
+import { STORY_HEIGHT, STORY_WIDTH } from './constants';
 import type { StoryPalette } from './theme';
 
 function fillPolygon(ctx: CanvasRenderingContext2D, points: Array<[number, number]>, color: string): void {
@@ -9,8 +9,22 @@ function fillPolygon(ctx: CanvasRenderingContext2D, points: Array<[number, numbe
   ctx.fill();
 }
 
+export interface BackgroundSize {
+  width: number;
+  height: number;
+  /** Grandezza dei nastri rispetto a quelli delle storie */
+  topRibbon: number;
+  bottomRibbon: number;
+}
+
+const STORY_BACKGROUND: BackgroundSize = { width: STORY_WIDTH, height: STORY_HEIGHT, topRibbon: 1, bottomRibbon: 1 };
+
 /** Sfondo (gradiente e trama diagonale) e nastri decorativi agli angoli */
-export function drawBackground(ctx: CanvasRenderingContext2D, palette: StoryPalette): void {
+export function drawBackground(
+  ctx: CanvasRenderingContext2D,
+  palette: StoryPalette,
+  { width: W, height: H, topRibbon: t, bottomRibbon: b }: BackgroundSize = STORY_BACKGROUND
+): void {
   const { backgroundStops: stops, backgroundDiagonal, pattern } = palette;
 
   const gradient = ctx.createLinearGradient(0, 0, backgroundDiagonal ? W : 0, H);
@@ -32,9 +46,9 @@ export function drawBackground(ctx: CanvasRenderingContext2D, palette: StoryPale
   ctx.restore();
 
   ctx.save();
-  fillPolygon(ctx, [[0, 0], [250, 0], [0, 260]], palette.ribbonMain);
-  fillPolygon(ctx, [[250, 0], [310, 0], [0, 325], [0, 260]], palette.ribbonAccent);
-  fillPolygon(ctx, [[W, H], [W - 250, H], [W, H - 260]], palette.ribbonMain);
-  fillPolygon(ctx, [[W - 250, H], [W - 310, H], [W, H - 325], [W, H - 260]], palette.ribbonAccent);
+  fillPolygon(ctx, [[0, 0], [250 * t, 0], [0, 260 * t]], palette.ribbonMain);
+  fillPolygon(ctx, [[250 * t, 0], [310 * t, 0], [0, 325 * t], [0, 260 * t]], palette.ribbonAccent);
+  fillPolygon(ctx, [[W, H], [W - 250 * b, H], [W, H - 260 * b]], palette.ribbonMain);
+  fillPolygon(ctx, [[W - 250 * b, H], [W - 310 * b, H], [W, H - 325 * b], [W, H - 260 * b]], palette.ribbonAccent);
   ctx.restore();
 }

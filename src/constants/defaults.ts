@@ -13,6 +13,9 @@ export const DEFAULT_CONFIG: StoryConfig = {
   globalTime: '15.15',
   clubName: 'ASCA TT',
   website: '@asdascatt',
+  postTitle: 'MATCHDAY RESULTS',
+  postWebsite: 'www.ascatt.it',
+  mode: 'story',
   theme: 'fitet-light', // 'fitet-light' (Stile Olimpia) | 'asca-dark' (Stile Blu/Verde Fluo ASCA)
   autoSwapAway: false,  // Se attivo, mette l'avversario a sinistra quando in trasferta
   showLogos: true,

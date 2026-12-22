@@ -13,7 +13,8 @@ const SUBTITLE_Y = 368;
 const SUBTITLE_MAX_WIDTH = 640;
 const CLUB_NAME_MAX_WIDTH = 200;
 
-function drawClubBadge(
+/** Targa bianca con logo e nome della società, usata da storie e post */
+export function drawClubBadge(
   ctx: CanvasRenderingContext2D,
   clubName: string,
   palette: StoryPalette,

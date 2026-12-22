@@ -3,6 +3,9 @@ import type { TeamId } from '../constants/teams';
 /** Tema grafico della storia */
 export type Theme = 'fitet-light' | 'asca-dark'; // 'fitet-light' (Stile Olimpia) | 'asca-dark' (Stile Blu/Verde Fluo ASCA)
 
+/** Immagini da creare: storie prima delle partite, post con i risultati */
+export type ImageMode = 'story' | 'post';
+
 /** Dove si gioca: in casa, in trasferta o in concentramento */
 export type Venue = 'home' | 'away' | 'neutral';
 
@@ -17,7 +20,13 @@ export interface StoryConfig {
   globalDate: string;
   globalTime: string;
   clubName: string;
+  /** Footer delle storie */
   website: string;
+  postTitle: string;
+  /** Footer del post */
+  postWebsite: string;
+  /** Ultima scelta tra Storia e Post */
+  mode: ImageMode;
   theme: Theme;
   /** Se attivo, mette l'avversario a sinistra quando in trasferta */
   autoSwapAway: boolean;

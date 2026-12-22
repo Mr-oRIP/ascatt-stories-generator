@@ -51,7 +51,7 @@ export function StyleSection({ config, updateConfig }: StyleSectionProps) {
           Stile grafico
         </h2>
         <CheckboxField
-          label="Mostra Stemmi"
+          label="Stemmi nelle storie"
           checked={config.showLogos}
           onCheckedChange={(checked) => updateConfig('showLogos', checked)}
         />
@@ -102,7 +102,7 @@ export function StyleSection({ config, updateConfig }: StyleSectionProps) {
         </div>
 
         <CheckboxField
-          label="Inverti lati se in trasferta"
+          label="Storie: inverti lati in trasferta"
           checked={config.autoSwapAway}
           onCheckedChange={(checked) => updateConfig('autoSwapAway', checked)}
         />

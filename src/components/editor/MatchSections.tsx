@@ -1,10 +1,14 @@
 import { Plus } from 'lucide-react';
 import { FEMALE_TEAM_ID, TEAMS, type Section } from '../../constants/teams';
 import type { StoryState } from '../../hooks/useStoryState';
+import type { ImageMode } from '../../types/story';
 import { canRemoveMatch, getPlayingMatches, getTeam } from '../../utils/teams';
 import { MatchCard } from './MatchCard';
 
-type MatchSectionsProps = Pick<StoryState, 'matches' | 'addMatch' | 'updateMatch' | 'removeMatch' | 'assignTeam'>;
+type MatchSectionsProps = { mode: ImageMode } & Pick<
+  StoryState,
+  'matches' | 'addMatch' | 'updateMatch' | 'removeMatch' | 'assignTeam'
+>;
 
 const ADD_BUTTON =
   'w-full py-2.5 border-2 border-dashed border-slate-300 hover:border-blue-500 text-slate-500 hover:text-blue-600 rounded-xl text-xs font-bold text-center transition cursor-pointer bg-transparent';
@@ -12,7 +16,7 @@ const ADD_BUTTON =
 const MALE_TEAMS = TEAMS.filter((team) => team.section === 'maschile');
 
 /** Elenco delle partite, diviso tra maschile e femminile nell'ordine della tabella squadre */
-export function MatchSections({ matches, addMatch, updateMatch, removeMatch, assignTeam }: MatchSectionsProps) {
+export function MatchSections({ mode, matches, addMatch, updateMatch, removeMatch, assignTeam }: MatchSectionsProps) {
   const unassigned = matches.filter((match) => match.teamId === null);
 
   const handleAdd = (teamId: string) => {
@@ -27,6 +31,7 @@ export function MatchSections({ matches, addMatch, updateMatch, removeMatch, ass
         <MatchCard
           key={match.id}
           match={match}
+          mode={mode}
           canRemove={canRemoveMatch(matches, match)}
           updateMatch={updateMatch}
           removeMatch={removeMatch}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_MATCHES } from '../constants/defaults';
 import type { TeamId } from '../constants/teams';
 import type { Match } from '../types/story';
-import { splitStories } from './split';
+import { splitPosts, splitStories } from './split';
 
 /** Mette in campo solo le squadre indicate; una squadra ripetuta gioca più partite */
 const playing = (...teamIds: TeamId[]): Match[] => [
@@ -46,5 +46,19 @@ describe('splitStories', () => {
     const ids = splitStories(matches).flatMap((group) => group.matches.map((match) => match.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toHaveLength(10);
+  });
+});
+
+describe('splitPosts', () => {
+  const posts = (matches: Match[]) => splitPosts(matches).map(({ slug, matches: part }) => [slug, part.length]);
+
+  it('un post maschile e uno femminile', () => {
+    expect(posts(playing(...FOUR, ...D3, 'femminile', 'femminile'))).toEqual([['maschile', 7], ['femminile', 2]]);
+    expect(posts(playing('femminile'))).toEqual([['femminile', 1]]);
+    expect(posts(playing())).toEqual([]);
+  });
+  it('divide oltre 8 righe', () => {
+    expect(posts(playing(...FOUR, ...D3, 'd3-a'))).toEqual([['maschile', 8]]);
+    expect(posts(playing(...FOUR, ...D3, 'd3-a', 'd3-b'))).toEqual([['maschile-1', 5], ['maschile-2', 4]]);
   });
 });

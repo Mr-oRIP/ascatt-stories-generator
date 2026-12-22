@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
-import { buildStoryImages } from '../../export/buildImages';
+import { buildImages } from '../../export/buildImages';
 import { useClubLogo } from '../../hooks/useClubLogo';
 import { useStoryFonts } from '../../hooks/useStoryFonts';
 import type { Match, StoryConfig } from '../../types/story';
 import { getClubLogoSrc } from '../../utils/logo';
+import { getExportWarnings } from '../../utils/warnings';
 import { ExportButton } from './ExportButton';
 import { ImagePreview } from './ImagePreview';
 
@@ -14,7 +15,7 @@ interface PreviewPanelProps {
 
 /** Anteprima di tutte le immagini della giornata e tasto per scaricarle */
 export function PreviewPanel({ config, matches }: PreviewPanelProps) {
-  const images = useMemo(() => buildStoryImages(config, matches), [config, matches]);
+  const images = useMemo(() => buildImages(config, matches), [config, matches]);
   const clubLogoSrc = getClubLogoSrc(config.customClubLogo);
   const clubLogo = useClubLogo(clubLogoSrc);
   const fontsReady = useStoryFonts();
@@ -30,7 +31,12 @@ export function PreviewPanel({ config, matches }: PreviewPanelProps) {
           <ImagePreview key={image.fileName} image={image} clubLogo={clubLogo} fontsReady={fontsReady} />
         ))}
       </div>
-      <ExportButton images={images} clubLogoSrc={clubLogoSrc} />
+      <ExportButton
+        key={config.mode}
+        images={images}
+        clubLogoSrc={clubLogoSrc}
+        warnings={getExportWarnings(config.mode, matches)}
+      />
     </>
   );
 }

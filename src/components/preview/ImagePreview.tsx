@@ -23,8 +23,10 @@ export function ImagePreview({ image, clubLogo, fontsReady }: ImagePreviewProps)
     image.draw(ctx, clubLogo);
   }, [image, clubLogo, fontsReady]);
 
+  const isStory = image.height / image.width > 1.5;
+
   return (
-    <figure className="w-[300px] sm:w-[320px]">
+    <figure className={isStory ? 'w-[300px] sm:w-[320px]' : 'w-full max-w-[430px]'}>
       <canvas
         ref={canvasRef}
         role="img"
