@@ -23,9 +23,6 @@ export const OPPONENT_PALETTE = [
   '#1e40af', '#b91c1c', '#6b21a8', '#047857', '#d97706', '#0f172a', '#0284c7', '#be123c'
 ];
 
-/** Oltre questo numero le card coprirebbero titolo e footer */
-export const MAX_MATCHES = 11;
-
 /** Una partita ancora da compilare per ogni squadra fissa */
 export const DEFAULT_MATCHES: Match[] = TEAMS.map((team, index) => ({
   id: `squadra-${team.id}`,
