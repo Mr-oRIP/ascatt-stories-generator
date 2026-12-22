@@ -7,18 +7,27 @@ export const readFileAsDataURL = (file: File): Promise<string> =>
     reader.readAsDataURL(file);
   });
 
-/** Avvia il download di un data URL con il nome file indicato */
-export const downloadDataUrl = (dataUrl: string, fileName: string): void => {
+/** Avvia il download di un file con il nome indicato */
+export const downloadBlob = (blob: Blob, fileName: string): void => {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.download = fileName;
-  link.href = dataUrl;
+  link.href = url;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  // Il download parte subito dopo il clic: l'indirizzo va liberato con calma
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 };
 
-/** Nome file della storia esportata, es. "storia-matchday-ascatt-5.png" */
-export const buildStoryFileName = (titleNumber: string): string => {
-  const cleanDay = (titleNumber || 'matchday').replace(/[^a-zA-Z0-9]/g, '');
-  return `storia-matchday-ascatt-${cleanDay || 'fitet'}.png`;
-};
+/** Giornata in forma adatta a un nome di file: "3° - 4°" → "3-4" */
+const cleanMatchday = (titleNumber: string): string =>
+  (titleNumber || 'matchday').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '') || 'fitet';
+
+/** Nome file di una storia, es. "storia-matchday-ascatt-5-d3.png" */
+export const buildStoryFileName = (titleNumber: string, slug: string): string =>
+  `storia-matchday-ascatt-${cleanMatchday(titleNumber)}-${slug}.png`;
+
+/** Nome file di un post, es. "post-risultati-ascatt-6-maschile.png" */
+export const buildPostFileName = (titleNumber: string, slug: string): string =>
+  `post-risultati-ascatt-${cleanMatchday(titleNumber)}-${slug}.png`;
