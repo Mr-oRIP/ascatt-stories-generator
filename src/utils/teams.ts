@@ -45,3 +45,20 @@ export const getLocationLabel = (match: Match): string => match.locationText || 
 /** True se la partita ha un orario impostato */
 export const hasMatchTime = (match: Match): boolean =>
   Boolean(match.time && match.time.trim().length > 0);
+
+/** True se la partita si può eliminare: a ogni squadra ne resta sempre almeno una */
+export const canRemoveMatch = (matches: Match[], { id, teamId }: Match): boolean =>
+  teamId === null || matches.some((match) => match.teamId === teamId && match.id !== id);
+
+/** Assegna a una squadra una partita da sistemare, al posto dell'eventuale partita ancora vuota di quella squadra */
+export const assignMatchToTeam = (matches: Match[], id: string, team: Team): Match[] => {
+  const isEmptySlot = (match: Match) =>
+    match.teamId === team.id && !match.opponent && match.ourScore === null && match.theirScore === null;
+  return matches
+    .filter((match) => match.id === id || !isEmptySlot(match))
+    .map((match) =>
+      match.id === id
+        ? { ...match, teamId: team.id, category: team.category, girone: team.girone, ourTeam: team.name }
+        : match
+    );
+};

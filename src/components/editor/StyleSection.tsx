@@ -48,7 +48,7 @@ export function StyleSection({ config, updateConfig }: StyleSectionProps) {
       <div className="flex items-center justify-between">
         <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
           <Palette className="w-3.5 h-3.5 text-blue-600" />
-          Stile Grafica Storia
+          Stile grafico
         </h2>
         <CheckboxField
           label="Mostra Stemmi"

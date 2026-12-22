@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import {
   DEFAULT_CONFIG,
   DEFAULT_MATCHES,
-  MAX_MATCHES,
   OPPONENT_PALETTE,
 } from '../constants/defaults';
 import type { Team } from '../constants/teams';
 import type { Match, StoryConfig } from '../types/story';
 import { createMatchId } from '../utils/ids';
 import { loadConfig, loadMatches, saveConfig, saveMatches } from '../utils/persistence';
+import { startNewRound } from '../utils/round';
+import { assignMatchToTeam, canRemoveMatch } from '../utils/teams';
 
 /** Partita in più per una squadra già presente (recuperi, weekend con più incontri) */
 const createMatch = (config: StoryConfig, position: number, team: Team): Match => ({
@@ -63,25 +64,24 @@ export function useStoryState() {
   };
 
   const addMatch = (team: Team) => {
-    setMatches((prev) => (prev.length >= MAX_MATCHES ? prev : [...prev, createMatch(config, prev.length, team)]));
-  };
-
-  const duplicateMatch = (match: Match) => {
-    setMatches((prev) => (prev.length >= MAX_MATCHES ? prev : [...prev, { ...match, id: createMatchId() }]));
+    setMatches((prev) => [...prev, createMatch(config, prev.length, team)]);
   };
 
   const removeMatch = (id: string) => {
-    setMatches((prev) => (prev.length <= 1 ? prev : prev.filter((match) => match.id !== id)));
+    setMatches((prev) => {
+      const target = prev.find((match) => match.id === id);
+      return target && canRemoveMatch(prev, target) ? prev.filter((match) => match !== target) : prev;
+    });
   };
 
-  const moveMatch = (index: number, direction: -1 | 1) => {
-    setMatches((prev) => {
-      const target = index + direction;
-      if (target < 0 || target >= prev.length) return prev;
-      const reordered = [...prev];
-      [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
-      return reordered;
-    });
+  const assignTeam = (id: string, team: Team) => {
+    setMatches((prev) => assignMatchToTeam(prev, id, team));
+  };
+
+  const newRound = () => {
+    const next = startNewRound({ config, matches });
+    setConfig(next.config);
+    setMatches(next.matches);
   };
 
   const applyGlobalDateToAll = () => {
@@ -96,14 +96,13 @@ export function useStoryState() {
   return {
     config,
     matches,
-    canAddMatch: matches.length < MAX_MATCHES,
     isSaved: configSaved && matchesSaved,
     updateConfig,
     updateMatch,
     addMatch,
-    duplicateMatch,
     removeMatch,
-    moveMatch,
+    assignTeam,
+    newRound,
     applyGlobalDateToAll,
     resetDefaults,
   };
